@@ -66,7 +66,7 @@ def _open_payload(case_id: str = "plugin-case") -> dict:
 
 def test_manifest_uses_only_native_hermes_hooks():
     manifest = yaml.safe_load((Path(__file__).parents[1] / "plugin.yaml").read_text())
-    assert manifest["version"] == "1.4.5"
+    assert manifest["version"] == "1.4.6"
     assert manifest["kind"] == "standalone"
     assert manifest["provides_hooks"] == [
         "pre_llm_call",
@@ -205,6 +205,8 @@ def test_compression_lineage_is_recovered_without_private_core_hooks(tmp_path, m
         def close(self):
             pass
 
+    # Exercise the fallback for older Hermes; the native reader is tested separately.
+    monkeypatch.setitem(sys.modules, "persistence_assembly", None)
     monkeypatch.setitem(sys.modules, "hermes_state", types.SimpleNamespace(
         SessionDB=ReadOnlySessionDB
     ))

@@ -57,12 +57,12 @@ def _clean_plugin_export(tmp_path: Path) -> Path:
     return export
 
 
-def run_native(tmp_path: Path, script: str) -> dict[str, Any]:
+def run_native(tmp_path: Path, script: str, *, separate_state: bool = False) -> dict[str, Any]:
     """Run one native fixture in a clean export with isolated Hermes state."""
     core_roots = _require_hermes_core()
     plugin_export = _clean_plugin_export(tmp_path)
     home = tmp_path / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = tmp_path / "state" if separate_state else home / ".hermes"
     (hermes_home / "plugins").mkdir(parents=True)
     shutil.copytree(plugin_export, hermes_home / "plugins" / "epistemic-harness")
     (hermes_home / "config.yaml").write_text(
