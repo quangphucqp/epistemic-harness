@@ -2,6 +2,11 @@
 
 AI-assisted modification by Luftballon, 2026-10-29.
 
+## 1.4.5
+
+- Allow Hermes Agent 1.x and verify the plugin on Hermes Agent 1.0.0.
+- Run native integration and runtime smoke checks against both the prior reviewed core revision and 1.0.0.
+
 ## 1.4.4
 
 - Rewrote the introduction, example, installation guidance, and limitations for

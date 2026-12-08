@@ -1,12 +1,12 @@
 name: epistemic-harness
-version: 1.4.4
+version: 1.4.5
 description: Records predictions before selected tool calls and tracks results and revisions; optional hosted advice requires consultation before probes and closure when enabled
 author: Epistemic Harness contributors (AI-assisted)
 license: MIT
 homepage: https://github.com/quangphucqp/epistemic-harness
 kind: standalone
 manifest_version: 1
-requires_hermes: ">=0.21,<1.0"
+requires_hermes: ">=0.21,<2.0"
 platforms:
   - linux
   - macos

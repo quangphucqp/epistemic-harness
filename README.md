@@ -29,7 +29,7 @@ A stopping condition describes the intended scope of the inquiry. It guides the 
 
 ## Install and try it
 
-You need Hermes Agent `>=0.21,<1.0` on Linux or macOS. The case store requires POSIX `fcntl` file locking and refuses to initialize where that facility is unavailable. The plugin has no additional runtime Python dependencies. Install by name from the Hermes plugin catalog:
+You need Hermes Agent `>=0.21,<2.0` on Linux or macOS. The case store requires POSIX `fcntl` file locking and refuses to initialize where that facility is unavailable. The plugin has no additional runtime Python dependencies. Install by name from the Hermes plugin catalog:
 
 ```bash
 hermes plugins install epistemic-harness
