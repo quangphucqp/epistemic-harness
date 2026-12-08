@@ -29,9 +29,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        hermes-ref:
-          - 9796235822b89e08597a402dad045b5b4464e474
-          - 2e0157dd930767521e3f9ed1a7f61a7b59a0576d
+        include:
+          - hermes-ref: 9796235822b89e08597a402dad045b5b4464e474
+            python-version: "3.11"
+          # Hermes 1.0 marks its ruamel.yaml dependency for Python 3.14 and up.
+          - hermes-ref: 2e0157dd930767521e3f9ed1a7f61a7b59a0576d
+            python-version: "3.14"
     env:
       HERMES_DISABLE_LAZY_INSTALLS: "1"
     defaults:
@@ -45,7 +48,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
       # Hermes refuses wheel and sdist builds, so the CLI cannot be pip-installed
       # from a Git URL. Check out the reviewed revision and install it editable,
       # which is the supported development path.
@@ -55,16 +58,24 @@ jobs:
           repository: NousResearch/hermes-agent
           ref: ${{ matrix.hermes-ref }}
           path: hermes-agent
-      - name: Install Hermes Agent in editable mode
-        run: python -m pip install -e ../hermes-agent
-      - name: Install native test dependencies
-        run: python -m pip install "pytest==9.1.1" "PyYAML==6.0.3"
+      - name: Install legacy Hermes Agent and test dependencies
+        if: matrix.python-version == '3.11'
+        run: python -m pip install -e ../hermes-agent "pytest==9.1.1" "PyYAML==6.0.3"
+      # Use the core lockfile, which includes dependency overrides absent from pip.
+      - name: Install Hermes 1.0 and test dependencies
+        if: matrix.python-version == '3.14'
+        run: |
+          python -m pip install 'uv==0.11.19'
+          uv sync --project ../hermes-agent --locked --python "$(command -v python)" --no-dev
+          uv pip install --python ../hermes-agent/.venv/bin/python "pytest==9.1.1" "PyYAML==6.0.3"
+          echo "$(cd ../hermes-agent/.venv/bin && pwd -P)" >> "$GITHUB_PATH"
       - name: Run native Hermes integration tests
         run: >-
           python -m pytest
           tests/test_native_capture_lifetime.py
           tests/test_native_outer_dispatch.py
           tests/test_native_deferred_args.py
+          tests/test_native_lineage.py
           tests/test_audit_fixes.py
           -q
       - name: Validate native plugin registration

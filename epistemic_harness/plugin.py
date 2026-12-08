@@ -113,17 +113,27 @@ def _adopt_compression_lineage(harness: EpistemicHarness, session_id: str) -> No
     session_id = str(session_id or "").strip()
     if not session_id or harness.store.get_active_case(session_id) is not None:
         return
+    # AI-assisted modification by Luftballon, 2026-12-08.
     try:
-        from hermes_state import SessionDB
-
-        database = SessionDB(read_only=True)
         try:
-            lineage = database.get_compression_lineage(session_id)
-        finally:
-            database.close()
-    except Exception:
-        # A missing/unavailable session database must never make the optional
-        # epistemic plugin a host-wide availability dependency.
+            from persistence_assembly import open_persistence_reader
+        except ImportError:
+            # Hermes versions before the persistence interface.
+            from hermes_state import SessionDB
+
+            database = SessionDB(read_only=True)
+            try:
+                lineage = database.get_compression_lineage(session_id)
+            finally:
+                database.close()
+        else:
+            from hermes_constants import get_hermes_home
+
+            with open_persistence_reader(get_hermes_home()) as reader:
+                lineage = reader.lineage.lineage(session_id)
+    except Exception as exc:
+        # Optional continuity must not make the session store a turn dependency.
+        logger.debug("Epistemic lineage lookup unavailable (%s)", type(exc).__name__)
         return
     if session_id not in lineage:
         return

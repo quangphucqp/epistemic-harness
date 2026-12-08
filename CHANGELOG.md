@@ -2,6 +2,10 @@
 
 AI-assisted modification by Luftballon, 2026-10-29.
 
+## 1.4.6
+
+- Restore automatic case continuity after context compaction on Hermes Agent 1.0. The plugin uses the profile's read-only lineage interface and retains the older reader for earlier Hermes versions.
+
 ## 1.4.5
 
 - Allow Hermes Agent 1.x and verify the plugin on Hermes Agent 1.0.0.
